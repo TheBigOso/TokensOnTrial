@@ -66,7 +66,9 @@ class Core {
     };
     const trims = findTrims(setup, usage);
     this.trims = new Map(trims.map(t => [t.id, t]));
-    const show = f => f.startsWith(p.root + path.sep) ? path.relative(p.root, f) : f.replace(os.homedir(), '~');
+    // File paths are resolved through links, so the folder they sit in has to be too.
+    const root = [p.root, fs.realpathSync(p.root)].map(r => r.endsWith(path.sep) ? r : r + path.sep);
+    const show = f => { const r = root.find(x => f.startsWith(x)); return r ? f.slice(r.length) : f.replace(os.homedir(), '~'); };
     return { stats, missing: false,
       loads: [...setup.files.map(f => ({ name: show(f.path), tokens: loadedTokens(f.text) })), { name: 'Skill list', tokens: setup.skills.reduce((n, s) => n + s.tokens, 0), count: setup.skills.length }].filter(x => x.tokens).sort((a, b) => b.tokens - a.tokens),
       trims: trims.map(({ id, kind, group, scope, tokens, name, about, title, count, sessions, path: f, where }) => ({ id, kind, group, scope, tokens, name, about, title, count, sessions, file: f && show(f), where: where && where.map(show) })) };

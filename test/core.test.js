@@ -1,5 +1,5 @@
 'use strict';
-const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), os = require('os');
 const { Core } = require('../src/core'), md = require('../src/core/markdown'), { priceFor, stepCost } = require('../src/core/prices');
 const { build, RULE } = require('./fixture');
 
@@ -95,6 +95,14 @@ test('markdown: comments are free, nested items and intros are left alone', () =
   const long = 'this is a long enough line to count as a repeated passage';
   assert.equal(md.blocks(`- ${long}\n  - child\n\n${long}:\n\n| ${long} |\n`).length, 0);
   assert.equal(md.blocks(`---\ndescription: ${long}\n---\n${long}\n`).length, 1);
+});
+
+test('a project reached through a link still shows short file names', async () => {
+  const real = fs.mkdtempSync(path.join(os.tmpdir(), 'tot-real-')), link = real + '-link';
+  fs.symlinkSync(real, link, 'junction');
+  const f = build(link), core = new Core({ dir: f.claude, historyDir: f.history }), info = await core.load();
+  const files = core.project(info.projects[0].key, 0).trims.filter(t => t.kind === 'repeat').map(t => t.file).sort();
+  assert.deepEqual(files, ['CLAUDE.local.md', 'CLAUDE.md']);
 });
 
 test('an empty computer gives an empty list, not an error', async () => {
