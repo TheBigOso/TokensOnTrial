@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:${{ matrix.target }}
+      - name: Check that both Mac apps carry a valid signature
+        if: matrix.target == 'mac'
+        run: for a in dist/mac*/*.app; do codesign --verify --deep --strict "$a" && codesign -dv "$a" 2>&1 | grep Signature; done
       - name: Check the built app
         if: matrix.target != 'linux'
         run: node test/app-check.js "${{ matrix.app }}"
