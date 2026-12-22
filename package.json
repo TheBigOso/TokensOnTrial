@@ -1,0 +1,99 @@
+{
+  "name": "tokens-on-trial",
+  "productName": "Tokens On Trial",
+  "version": "0.1.0",
+  "description": "See what Claude Code loads before it starts work, and trim what you don’t need.",
+  "license": "MIT",
+  "author": "TheBigOso",
+  "homepage": "https://github.com/TheBigOso/TokensOnTrial",
+  "private": true,
+  "main": "src/app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js",
+    "check:app": "node test/app-check.js",
+    "build:win": "electron-builder --win --publish never",
+    "build:linux": "electron-builder --linux --publish never",
+    "build:mac": "electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "com.tokensontrial.app",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "artifactName": "TokensOnTrial-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "maintainer": "TheBigOso",
+      "executableName": "tokens-on-trial"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "electronLanguages": [
+      "en",
+      "en-US"
+    ],
+    "compression": "normal"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheBigOso/TokensOnTrial.git"
+  }
+}

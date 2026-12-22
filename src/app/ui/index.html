@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<title>Tokens On Trial</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <label>Project <select id="project"></select></label>
+  <label>Show <select id="days">
+    <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">Everything</option>
+  </select></label>
+  <button id="refresh" class="quiet">Refresh</button>
+</header>
+<main id="main" hidden>
+  <section aria-labelledby="headline">
+    <h1 id="headline"></h1>
+    <div id="split"><div id="bar2" aria-hidden="true"><div id="before"></div><div id="after"></div></div><div id="key"><span id="kb"></span><span id="ka"></span></div></div>
+    <p id="facts" class="soft"></p>
+  </section>
+  <section aria-labelledby="trimhead">
+    <h2 id="trimhead">What to trim</h2>
+    <p id="trimnote" class="soft"></p>
+    <div id="suggested"></div>
+    <details id="yours"><summary>Cut something yourself</summary><p class="soft">These load at the start of every session. Only you know which ones Claude still needs.</p><div id="own"></div></details>
+    <details id="loads"><summary>Everything the app found that loads</summary><div id="sizes"></div></details>
+  </section>
+  <section id="past" aria-labelledby="pasthead" hidden><h2 id="pasthead">Changes you made</h2><div id="history"></div></section>
+  <details id="about"><summary>How these numbers work</summary>
+    <p>Session totals come from the logs Claude Code keeps on this computer. Costs use Anthropic’s list prices from December 22, 2026, so they won’t match what a subscription plan charges.</p>
+    <p>The share spent before work started is an estimate. It takes the size of each session’s first step, which includes your first message.</p>
+    <p>Trim sizes are estimated from the length of the text. Claude Code limits how much room the skill list gets, so hiding one skill can save less than shown.</p>
+    <p>The app works offline and sends nothing anywhere.</p>
+  </details>
+</main>
+<div id="blank" hidden><h1 id="blankhead"></h1><p id="blanktext"></p><button id="choose">Choose folder</button></div>
+<footer id="bar" hidden><p id="total" role="status"></p><button id="review">Review changes</button></footer>
+<dialog id="dialog" aria-labelledby="dhead"><h2 id="dhead">Check the changes</h2><p id="dnote" class="soft"></p><div id="diff" tabindex="0"></div><div class="row"><button id="apply">Make these changes</button><button id="cancel" class="quiet">Cancel</button></div></dialog>
+<p id="toast" role="alert" hidden></p>
+<script src="app.js"></script>
+</body>
+</html>

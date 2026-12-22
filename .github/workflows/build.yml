@@ -1,0 +1,43 @@
+name: Build and check the apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-apps]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: win, app: "dist/win-unpacked/Tokens On Trial.exe" }
+          - { os: macos-latest, target: mac, app: "dist/mac-arm64/Tokens On Trial.app/Contents/MacOS/Tokens On Trial" }
+          - { os: ubuntu-latest, target: linux, app: dist/linux-unpacked/tokens-on-trial }
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:${{ matrix.target }}
+      - name: Check the built app
+        if: matrix.target != 'linux'
+        run: node test/app-check.js "${{ matrix.app }}"
+      - name: Check the built app
+        if: matrix.target == 'linux'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a node test/app-check.js "${{ matrix.app }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
