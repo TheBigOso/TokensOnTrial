@@ -14,6 +14,7 @@ jobs:
         include:
           - { os: windows-latest, target: win, app: "dist/win-unpacked/Tokens On Trial.exe" }
           - { os: macos-latest, target: mac, app: "dist/mac-arm64/Tokens On Trial.app/Contents/MacOS/Tokens On Trial" }
+          - { os: macos-26-intel, target: mac, name: mac-tested-on-intel, app: "dist/mac/Tokens On Trial.app/Contents/MacOS/Tokens On Trial" }
           - { os: ubuntu-latest, target: linux, app: dist/linux-unpacked/tokens-on-trial }
     runs-on: ${{ matrix.os }}
     env:
@@ -35,7 +36,7 @@ jobs:
           xvfb-run -a node test/app-check.js "${{ matrix.app }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.target }}
+          name: ${{ matrix.name || matrix.target }}
           path: |
             dist/*.exe
             dist/*.zip
